@@ -10,6 +10,7 @@ interface AnswerWithNotes {
 interface CreateResponseRequest {
   name: string
   answers: Record<string, 'ok' | 'maybe' | 'ng' | AnswerWithNotes>
+  editingName?: string
 }
 
 // バリデーション
@@ -138,20 +139,45 @@ export async function POST(
     }
 
     const name = body.name.trim()
+    const editingName = body.editingName?.trim()
 
-    // 既存回答を削除
-    const { error: deleteError } = await getSupabase()
-      .from('responses')
-      .delete()
-      .eq('event_id', event.id)
-      .eq('name', name)
+    if (editingName) {
+      // 編集モード: 既存回答を削除して上書き
+      const { error: deleteError } = await getSupabase()
+        .from('responses')
+        .delete()
+        .eq('event_id', event.id)
+        .eq('name', editingName)
 
-    if (deleteError) {
-      console.error('Response deletion failed:', deleteError)
-      return NextResponse.json(
-        { error: '回答の保存に失敗しました' },
-        { status: 500 }
-      )
+      if (deleteError) {
+        console.error('Response deletion failed:', deleteError)
+        return NextResponse.json(
+          { error: '回答の保存に失敗しました' },
+          { status: 500 }
+        )
+      }
+    } else {
+      // 新規登録: 同名チェック
+      const { count, error: countError } = await getSupabase()
+        .from('responses')
+        .select('*', { count: 'exact', head: true })
+        .eq('event_id', event.id)
+        .eq('name', name)
+
+      if (countError) {
+        console.error('Duplicate check failed:', countError)
+        return NextResponse.json(
+          { error: '回答の保存に失敗しました' },
+          { status: 500 }
+        )
+      }
+
+      if (count && count > 0) {
+        return NextResponse.json(
+          { error: 'この名前は既に登録されています' },
+          { status: 409 }
+        )
+      }
     }
 
     // 新しい回答を挿入

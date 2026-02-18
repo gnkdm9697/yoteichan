@@ -26,6 +26,7 @@ interface ResponseFormProps {
   onSubmitSuccess: () => void;
   initialName?: string;
   initialAnswers?: Record<string, AnswerData>;
+  existingNames?: string[];
 }
 
 // ローカルストレージのキー
@@ -59,6 +60,7 @@ export function ResponseForm({
   onSubmitSuccess,
   initialName = '',
   initialAnswers,
+  existingNames = [],
 }: ResponseFormProps) {
   const [name, setName] = useState(initialName);
   const [answers, setAnswers] = useState<Record<string, { status: ResponseStatus | null; notes: string }>>(() =>
@@ -109,6 +111,8 @@ export function ResponseForm({
 
     if (!name.trim()) {
       newErrors.name = '名前を入力してください';
+    } else if (!initialName && existingNames.includes(name.trim())) {
+      newErrors.name = 'この名前は既に登録されています';
     }
 
     const unanswered = dateOptions.filter((opt) => answers[opt.id]?.status === null);
@@ -139,10 +143,13 @@ export function ResponseForm({
           notes: answer.notes.trim() || null,
         };
       }
-      const payload = {
+      const payload: Record<string, unknown> = {
         name: name.trim(),
         answers: answersRecord,
       };
+      if (initialName) {
+        payload.editingName = initialName;
+      }
 
       const res = await fetch(`/api/events/${eventId}/responses`, {
         method: 'POST',
@@ -151,6 +158,10 @@ export function ResponseForm({
       });
 
       if (!res.ok) {
+        if (res.status === 409) {
+          setErrors({ name: 'この名前は既に登録されています' });
+          return;
+        }
         throw new Error('送信に失敗しました');
       }
 
