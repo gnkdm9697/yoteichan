@@ -31,6 +31,7 @@ interface EventResponseSectionProps {
   dateOptions: DateOptionItem[];
   editingResponse?: EditingResponse | null;
   onEditComplete?: () => void;
+  existingNames?: string[];
 }
 
 /**
@@ -42,6 +43,7 @@ export function EventResponseSection({
   dateOptions,
   editingResponse,
   onEditComplete,
+  existingNames = [],
 }: EventResponseSectionProps) {
   const router = useRouter();
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -107,6 +109,7 @@ export function EventResponseSection({
             onSubmitSuccess={handleSubmitSuccess}
             initialName={editingResponse?.name}
             initialAnswers={editingResponse?.answers}
+            existingNames={existingNames}
           />
           {isEditing && (
             <div className="mt-4 pt-4 border-t border-[var(--border)]">

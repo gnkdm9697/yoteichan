@@ -225,6 +225,7 @@ export function EventEditSection({
           dateOptions={event.dateOptions}
           editingResponse={editingResponse}
           onEditComplete={handleEditComplete}
+          existingNames={event.responses.map((r) => r.name)}
         />
       </div>
 
