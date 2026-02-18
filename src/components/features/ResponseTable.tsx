@@ -112,7 +112,7 @@ export function ResponseTable({ eventTitle, dateOptions, responses, summary, onN
   return (
     <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] overflow-hidden shadow-[var(--shadow-md)]">
       {/* ヘッダー */}
-      <div className="px-5 py-4 border-b border-[var(--border)] bg-[var(--bg-secondary)] flex items-center justify-between">
+      <div className="px-5 py-4 border-b border-[var(--border)] bg-[var(--bg-secondary)] flex items-center justify-between relative z-20">
         <h2 className="text-lg font-semibold text-[var(--text)]">
           みんなの回答
           <span className="ml-2 text-base font-normal text-[var(--text-secondary)]">
@@ -135,7 +135,7 @@ export function ResponseTable({ eventTitle, dateOptions, responses, summary, onN
           まだ回答がありません
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto relative z-0">
           <table className="w-full min-w-max border-collapse">
             {/* ヘッダー: 日付 | 参加者名... | 集計 */}
             <thead>
