@@ -81,6 +81,7 @@
 | PUT | `/api/events/[publicId]` | イベント更新（要合言葉） |
 | DELETE | `/api/events/[publicId]` | イベント削除（要合言葉） |
 | POST | `/api/events/[publicId]/responses` | 回答登録・更新 |
+| DELETE | `/api/events/[publicId]/responses` | 回答削除 |
 
 ### POST /api/events
 イベント作成
@@ -147,6 +148,22 @@
 
 // Response (200)
 { "success": true }
+```
+
+### DELETE /api/events/[publicId]/responses
+回答削除
+
+```json
+// Request
+{
+  "name": "田中"
+}
+
+// Response (200)
+{ "success": true }
+
+// Error (404)
+{ "error": "回答が見つかりません" }
 ```
 
 ---
