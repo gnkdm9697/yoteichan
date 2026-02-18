@@ -33,6 +33,82 @@ function validateRequest(body: CreateResponseRequest): string | null {
   return null
 }
 
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ publicId: string }> }
+) {
+  try {
+    const { publicId } = await params
+    const body: { name?: string } = await request.json()
+
+    // バリデーション
+    if (!body.name || body.name.trim() === '') {
+      return NextResponse.json({ error: '名前は必須です' }, { status: 400 })
+    }
+
+    const name = body.name.trim()
+
+    // イベント取得
+    const { data: event, error: eventError } = await getSupabase()
+      .from('events')
+      .select('id')
+      .eq('public_id', publicId)
+      .single()
+
+    if (eventError || !event) {
+      return NextResponse.json(
+        { error: 'イベントが見つかりません' },
+        { status: 404 }
+      )
+    }
+
+    // 回答の存在確認
+    const { count, error: countError } = await getSupabase()
+      .from('responses')
+      .select('*', { count: 'exact', head: true })
+      .eq('event_id', event.id)
+      .eq('name', name)
+
+    if (countError) {
+      console.error('Response count failed:', countError)
+      return NextResponse.json(
+        { error: '回答の削除に失敗しました' },
+        { status: 500 }
+      )
+    }
+
+    if (!count || count === 0) {
+      return NextResponse.json(
+        { error: '回答が見つかりません' },
+        { status: 404 }
+      )
+    }
+
+    // 回答を削除
+    const { error: deleteError } = await getSupabase()
+      .from('responses')
+      .delete()
+      .eq('event_id', event.id)
+      .eq('name', name)
+
+    if (deleteError) {
+      console.error('Response deletion failed:', deleteError)
+      return NextResponse.json(
+        { error: '回答の削除に失敗しました' },
+        { status: 500 }
+      )
+    }
+
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    console.error('Unexpected error:', error)
+    return NextResponse.json(
+      { error: 'サーバーエラーが発生しました' },
+      { status: 500 }
+    )
+  }
+}
+
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ publicId: string }> }
